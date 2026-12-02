@@ -8,14 +8,12 @@ public class GoalManager
     private List<Goal> _goals;
     private int _score;
 
-    // Constructor
     public GoalManager()
     {
         _goals = new List<Goal>();
         _score = 0;
     }
 
-    // Main application menu
     public void Start()
     {
         bool running = true;
@@ -91,13 +89,70 @@ public class GoalManager
         }
     }
 
-    // Displays the player's current score
     public void DisplayPlayerInfo()
+{
+    Console.WriteLine($"Your current score is: {_score}");
+    Console.WriteLine($"Your Quest Rank: {GetQuestRank()}");
+
+    Console.WriteLine();
+    Console.WriteLine("Achievements:");
+
+    List<string> achievements = GetAchievements();
+
+    if (achievements.Count == 0)
     {
-        Console.WriteLine($"Your current score is: {_score}");
+        Console.WriteLine("No achievements unlocked yet.");
+    }
+    else
+    {
+        foreach (string achievement in achievements)
+        {
+            Console.WriteLine($"★ {achievement}");
+        }
+    }
+}
+
+private string GetQuestRank()
+{
+    if (_score >= 3000)
+    {
+        return "Eternal Champion";
+    }
+    else if (_score >= 1500)
+    {
+        return "Dedicated Disciple";
+    }
+    else if (_score >= 500)
+    {
+        return "Faithful Seeker";
+    }
+    else
+    {
+        return "Beginner Adventurer";
+    }
+}
+
+private List<string> GetAchievements()
+{
+    List<string> achievements = new List<string>();
+
+    if (_score >= 500)
+    {
+        achievements.Add("First Steps - Earned 500 points");
     }
 
-    // Displays only the names of the goals
+    if (_score >= 1500)
+    {
+        achievements.Add("Quest Master - Earned 1,500 points");
+    }
+
+    if (_score >= 3000)
+    {
+        achievements.Add("Eternal Champion - Earned 3,000 points");
+    }
+
+    return achievements;
+}
     public void ListGoalNames()
     {
         Console.WriteLine();
@@ -109,7 +164,6 @@ public class GoalManager
         }
     }
 
-    // Displays goal details and completion status
     public void ListGoalDetails()
     {
         Console.WriteLine();
@@ -123,7 +177,6 @@ public class GoalManager
         }
     }
 
-    // Creates a new goal of the selected type
     public void CreateGoal()
     {
         Console.Clear();
@@ -131,7 +184,6 @@ public class GoalManager
         Console.WriteLine("Create a New Goal");
         Console.WriteLine();
 
-        Console.WriteLine("What type of goal would you like to create?");
         Console.WriteLine("1. Simple Goal");
         Console.WriteLine("2. Eternal Goal");
         Console.WriteLine("3. Checklist Goal");
@@ -139,6 +191,12 @@ public class GoalManager
 
         Console.Write("Select a goal type: ");
         string choice = Console.ReadLine();
+
+        if (choice != "1" && choice != "2" && choice != "3")
+        {
+            Console.WriteLine("Invalid goal type.");
+            return;
+        }
 
         Console.Write("What is the name of your goal? ");
         string shortName = Console.ReadLine();
@@ -184,10 +242,6 @@ public class GoalManager
                     bonus
                 );
                 break;
-
-            default:
-                Console.WriteLine("Invalid goal type.");
-                return;
         }
 
         _goals.Add(goal);
@@ -196,20 +250,18 @@ public class GoalManager
         Console.WriteLine("Goal created successfully!");
     }
 
-    // Records a completed goal event and awards points
     public void RecordEvent()
     {
-        Console.WriteLine();
-        Console.WriteLine("Which goal did you accomplish?");
-        Console.WriteLine();
-
-        ListGoalNames();
-
         if (_goals.Count == 0)
         {
             Console.WriteLine("There are no goals to record yet.");
             return;
         }
+
+        Console.WriteLine();
+        Console.WriteLine("Which goal did you accomplish?");
+
+        ListGoalNames();
 
         Console.WriteLine();
         Console.Write("Enter the number of the goal: ");
@@ -224,13 +276,10 @@ public class GoalManager
 
         Goal selectedGoal = _goals[selection - 1];
 
-        // Check whether the goal was already complete
         bool wasComplete = selectedGoal.IsComplete();
 
-        // Record the event using the appropriate goal class
         selectedGoal.RecordEvent();
 
-        // Award points only when a new event is successfully recorded
         if (!wasComplete)
         {
             _score += selectedGoal.GetPoints();
@@ -240,7 +289,6 @@ public class GoalManager
                 $"Congratulations! You earned {selectedGoal.GetPoints()} points!"
             );
 
-            // Award the checklist bonus when its target is first reached
             if (selectedGoal is ChecklistGoal)
             {
                 ChecklistGoal checklist = (ChecklistGoal)selectedGoal;
@@ -257,13 +305,10 @@ public class GoalManager
         }
         else
         {
-            // Eternal goals are never complete, so they can always earn points.
-            // Completed simple and checklist goals cannot earn points again.
             Console.WriteLine("This goal has already been completed.");
         }
     }
 
-    // Saves the player's score and all goals to a text file
     public void SaveGoals()
     {
         using (StreamWriter outputFile = new StreamWriter("goals.txt"))
@@ -282,7 +327,6 @@ public class GoalManager
         Console.WriteLine("Goals and score saved successfully!");
     }
 
-    // Loads the player's score and goals from a text file
     public void LoadGoals()
     {
         string filename = "goals.txt";
@@ -329,7 +373,6 @@ public class GoalManager
                         points
                     );
 
-                    // Restore the completion status
                     if (isComplete)
                     {
                         simpleGoal.RecordEvent();
@@ -359,7 +402,6 @@ public class GoalManager
                         bonus
                     );
 
-                    // Restore checklist progress
                     for (int j = 0; j < amountCompleted; j++)
                     {
                         checklistGoal.RecordEvent();

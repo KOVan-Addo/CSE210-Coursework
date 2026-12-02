@@ -47,9 +47,4 @@ public class ChecklistGoal : Goal
     {
         return _bonus;
     }
-
-    public bool HasJustCompleted()
-    {
-        return _amountCompleted == _target;
-    }
 }

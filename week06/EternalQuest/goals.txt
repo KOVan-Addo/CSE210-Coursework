@@ -1,0 +1,4 @@
+1950
+SimpleGoal:complete cse210|finish this week's task|1000|True
+EternalGoal:Daily Scripture Study|100|100
+ChecklistGoal:Temple Attendance|Attend the temple regularlytwice before year ends|50|3|3|500
